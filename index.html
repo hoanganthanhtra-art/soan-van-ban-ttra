@@ -117,6 +117,8 @@ body[data-t=form] #pf,body[data-t=pv] #pvp,body[data-t=ck] #pc{display:block}
 .op .dl{flex:none;width:36px;border:0;background:none;color:var(--mut);border-radius:4px;font-size:18px}
 .op .dl:hover{background:var(--errb);color:var(--err)}
 .cbe{font-size:13px;color:var(--mut);padding:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:0 10px}
+.fd input[readonly]{background:var(--hov);color:var(--mut);border-bottom-color:var(--line)}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .types button{position:relative;text-align:left;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:6px;background:var(--card2);min-height:68px}
@@ -196,6 +198,7 @@ body[data-t=form] #pf,body[data-t=pv] #pvp,body[data-t=ck] #pc{display:block}
 .cq,.bh{white-space:nowrap;font-size:13pt;line-height:1.2}.cq div,.bh div{white-space:nowrap}
 .bh{font-weight:700}
 .bh::after{content:"";display:block;width:40%;margin:3pt auto 0;border-top:1px solid #000}
+.bl{display:inline-block}
 .so{font-size:13pt;margin-top:5pt;white-space:nowrap}.vv{font-size:12pt;margin-top:3pt;width:0;min-width:100%}
 .qh{font-size:12pt;font-weight:700;white-space:nowrap}
 .tn{font-size:13pt;font-weight:700}.tn span{display:inline-block;border-bottom:1px solid #000;padding-bottom:1pt}
@@ -258,30 +261,30 @@ const TYPES=[
  {id:'KH',n:'Kế hoạch',a:'KH'},
  {id:'BC',n:'Báo cáo',a:'BC'}];
 const STD={top:20,bottom:20,left:30,right:15,font:'Times New Roman',size:14,line:1.15,indent:1.27};
-const SAMPLE={loai:'CV',chuQuan:'UBND thành phố Đồng Nai',coQuan:'Sở Nội vụ',kyHieu:'SNV',donVi:'VP',so:'125',diaDanh:'Đồng Nai',ngay:today(),
- trichYeu:'đẩy mạnh xử lý hồ sơ tồn đọng năm 2026.',kinhGui:'Các phòng, ban, đơn vị trực thuộc Sở',thamQuyen:'Giám đốc Sở Nội vụ',
- noiDung:'Thực hiện chỉ đạo của  Ủy ban nhân dân thành phố về đẩy mạnh chuyển đổi số , Sở Nội vụ đề nghị các phòng, ban, đơn vị khẩn trương sử lý dứt điểm hồ sơ tồn đọng.kết quả gửi về Văn phòng Sở trước ngày 25 tháng 12 năm 2026.\nCác đơn vị cần cần chủ động phối hợp, bảo đảm tiến độ theo kế hoạch của chính phủ và của tỉnh, tránh sơ xuất trong quá trình thực hiện.\nTrong quá trình triển khai, nếu có vướng mắc, đề nghị liên hệ Văn phòng Sở để được hướng dẫn./.',
- quyenKy:'KT.',capTren:'Giám đốc',chucVu:'Phó Giám đốc',hoTen:'Nguyễn Văn An',noiNhan:'Như trên\nGiám đốc Sở (để b/c)\nLưu: VT, VP',
+const DEF_CQ='UBND thành phố Đồng Nai',DEF_BH='Thanh tra thành phố',DIA='Đồng Nai';
+const SAMPLE={loai:'CV',chuQuan:DEF_CQ,coQuan:DEF_BH,kyHieu:'TT',donVi:'NV3',so:'',diaDanh:DIA,nD:'',nM:'',nY:String(new Date().getFullYear()),
+ trichYeu:'đẩy mạnh xử lý hồ sơ, đơn thư tồn đọng năm 2026.',kinhGui:'Các phòng nghiệp vụ thuộc Thanh tra thành phố',thamQuyen:'Chánh Thanh tra thành phố',
+ noiDung:'Thực hiện chỉ đạo của  Ủy ban nhân dân thành phố về đẩy mạnh giải quyết đơn thư , Thanh tra thành phố đề nghị các phòng nghiệp vụ khẩn trương sử lý dứt điểm hồ sơ tồn đọng.kết quả gửi về Phòng Nghiệp vụ 3 trước ngày 25 tháng 12 năm 2026.\nCác phòng cần cần chủ động phối hợp, bảo đảm tiến độ theo kế hoạch của chính phủ và của thành phố, tránh sơ xuất trong quá trình thực hiện.\nTrong quá trình triển khai, nếu có vướng mắc, đề nghị liên hệ Phòng Nghiệp vụ 3 để được hướng dẫn./.',
+ quyenKy:'KT.',capTren:'Chánh Thanh tra',chucVu:'Phó Chánh Thanh tra',hoTen:'Hồ Thanh Bông',noiNhan:'Như trên\nChánh Thanh tra (để b/c)\nLưu: VT, NV3',
  ...STD,left:25};
-const DEF_CQ='UBND thành phố Đồng Nai';
-const BLANK={loai:'CV',chuQuan:DEF_CQ,coQuan:'',kyHieu:'',donVi:'',so:'',diaDanh:'',ngay:today(),trichYeu:'',kinhGui:'',thamQuyen:'',noiDung:'',quyenKy:'',capTren:'',chucVu:'',hoTen:'',noiNhan:'Như trên\nLưu: VT',...STD};
+const BLANK={loai:'CV',chuQuan:DEF_CQ,coQuan:DEF_BH,kyHieu:'TT',donVi:'NV3',so:'',diaDanh:DIA,nD:'',nM:'',nY:String(new Date().getFullYear()),trichYeu:'',kinhGui:'',thamQuyen:'',noiDung:'',quyenKy:'',capTren:'',chucVu:'',hoTen:'',noiNhan:'Như trên\nLưu: VT, NV3',...STD};
 
 const F={
- chuQuan:{l:'Cơ quan chủ quản (nếu có)',t:'ta',r:2,h:'Mặc định: UBND thành phố Đồng Nai (cơ quan chủ quản được viết tắt “UBND”). Mỗi dòng được căn giữa và không tự xuống dòng (tự co cỡ chữ 13 → 12 pt). Tên dài thì nhấn Enter để chia dòng.'},
- coQuan:{l:'Cơ quan ban hành',t:'ta',r:2,h:'Giống trên; đường kẻ ngang nằm dưới dòng cuối'},
- kyHieu:{l:'Chữ viết tắt cơ quan (không bắt buộc)',h:'Ví dụ: SNV, UBND'},
- donVi:{l:'Đơn vị soạn thảo (viết tắt)',h:'Dùng trong số, ký hiệu công văn và dòng “Lưu”'},
- so:{l:'Số văn bản (không bắt buộc)',t:'num',st:1,h:'Để trống để văn thư cấp số khi đăng ký, phát hành'},
- diaDanh:{l:'Địa danh',h:'Dòng “địa danh, ngày … tháng … năm …” luôn nằm trên 1 dòng (tự co cỡ chữ 14 → 13 pt)'},
- ngay:{l:'Ngày ban hành',t:'date',h:'Ngày dưới 10 và tháng 1, 2 tự thêm số 0'},
+ chuQuan:{l:'Cơ quan chủ quản (nếu có)',t:'ta',r:2,h:'Chọn ▾: UBND thành phố Đồng Nai hoặc Thanh tra thành phố Đồng Nai. Mỗi dòng được căn giữa và không tự xuống dòng (tự co cỡ chữ 13 → 12 pt). Tên dài thì nhấn Enter để chia dòng.'},
+ coQuan:{l:'Cơ quan ban hành',t:'ta',r:2,h:'Chọn ▾: Thanh tra thành phố hoặc Phòng Nghiệp vụ 3 (tự điền cơ quan chủ quản tương ứng)'},
+ kyHieu:{l:'Chữ viết tắt cơ quan (không bắt buộc)',h:'Mặc định: TT'},
+ donVi:{l:'Đơn vị soạn thảo (viết tắt)',h:'Mặc định: NV3. Dùng trong số, ký hiệu công văn và dòng “Lưu”'},
+ so:{l:'Số văn bản (không bắt buộc)',t:'num',st:1,h:'Để trống: văn bản chừa khoảng trống đủ điền 8 chữ số'},
+ diaDanh:{l:'Địa danh',ro:1,h:'Cố định: Đồng Nai'},
+ nD:{l:'Ngày',t:'num',st:1,ph:'để trống'},nM:{l:'Tháng',t:'num',st:1,ph:'để trống'},nY:{l:'Năm (bắt buộc)',t:'num',st:1},
  trichYeu:{l:'Trích yếu nội dung',t:'ta',r:2,h:'Với công văn, hệ thống tự thêm “V/v”'},
  kinhGui:{l:'Kính gửi',show:()=>TY().kg},
- thamQuyen:{l:'Thẩm quyền ban hành',h:'Ví dụ: Giám đốc Sở Nội vụ',show:()=>TY().tq},
+ thamQuyen:{l:'Thẩm quyền ban hành',h:'Ví dụ: Chánh Thanh tra thành phố',show:()=>TY().tq},
  noiDung:{l:'Nội dung',t:'ta',r:12,h:'Mỗi dòng là một đoạn văn. Kết thúc bằng “./.”'},
  quyenKy:{l:'Quyền hạn ký',t:'sel',o:[['','Ký trực tiếp'],['KT.','KT. – Ký thay'],['TM.','TM. – Thay mặt tập thể'],['TL.','TL. – Thừa lệnh'],['TUQ.','TUQ. – Thừa ủy quyền']]},
- capTren:{l:'Chức vụ người đứng đầu / tên tập thể',h:'Ví dụ: Giám đốc; Ủy ban nhân dân',show:()=>!!S.quyenKy},
- chucVu:{l:'Chức vụ người ký'},
- hoTen:{l:'Họ và tên người ký'},
+ capTren:{l:'Chức vụ người đứng đầu / tên tập thể',h:'Chọn ▾: Chánh Thanh tra, Trưởng phòng',show:()=>!!S.quyenKy},
+ chucVu:{l:'Chức vụ người ký',h:'Chọn ▾ hoặc gõ chức vụ khác'},
+ hoTen:{l:'Họ và tên người ký',h:'Chọn ▾ hoặc gõ tên khác'},
  noiNhan:{l:'Nơi nhận',t:'ta',r:4,h:'Mỗi dòng một nơi nhận; dòng cuối là “Lưu: …”. Dấu “-”, “;” và “.” tự thêm.'},
  top:{l:'Lề trên (mm)',t:'num',st:1},bottom:{l:'Lề dưới (mm)',t:'num',st:1},
  left:{l:'Lề trái (mm)',t:'num',st:1},right:{l:'Lề phải (mm)',t:'num',st:1},
@@ -292,7 +295,7 @@ const F={
 const STEPS=[
  {t:'Loại văn bản',f:['loai']},
  {t:'Cơ quan',f:['chuQuan','coQuan','kyHieu','donVi']},
- {t:'Số và ngày',f:['so','diaDanh','ngay']},
+ {t:'Số và ngày',f:['so','diaDanh','nD','nM','nY']},
  {t:'Nội dung',f:['trichYeu','kinhGui','thamQuyen','noiDung']},
  {t:'Người ký, nơi nhận',f:['quyenKy','capTren','chucVu','hoTen','noiNhan']},
  {t:'Định dạng',f:['top','bottom','left','right','font','size','line','indent']}];
@@ -303,6 +306,11 @@ const GROUPS=['Thành phần','Thể thức','Viết hoa','Chính tả'];
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S&&typeof S==='object'?{...BLANK,...S}:{...SAMPLE};
+S.diaDanh=DIA;
+if(S.nY==null||S.nY===''){S.nY=S.ngay?String(S.ngay).split('-')[0]:String(new Date().getFullYear());S.nM=S.nM||'';S.nD=S.nD||''}
+delete S.ngay;
+if(S.coQuan==='Sở Nội vụ'&&S.kyHieu==='SNV')Object.assign(S,{coQuan:DEF_BH,kyHieu:'TT',donVi:'NV3',so:'',noiNhan:String(S.noiNhan||'').replace('Giám đốc Sở (để b/c)','Chánh Thanh tra (để b/c)').replace('Lưu: VT, VP','Lưu: VT, NV3')});
+if(S.hoTen==='Nguyễn Văn An'&&S.chucVu==='Phó Giám đốc')Object.assign(S,{capTren:'Chánh Thanh tra',chucVu:'Phó Chánh Thanh tra',hoTen:'Hồ Thanh Bông'});
 if(S.chuQuan==='Ủy ban nhân dân tỉnh Hòa An'){S.chuQuan=DEF_CQ;if(S.diaDanh==='Hòa An')S.diaDanh='Đồng Nai';S.noiDung=String(S.noiDung||'').replace('Ủy ban nhân dân tỉnh về','Ủy ban nhân dân thành phố về')}
 let step=0,issues=[],hist=[],showMarks=true,timer;
 const TY=()=>TYPES.find(t=>t.id===S.loai)||TYPES[0];
@@ -310,16 +318,21 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---------- Danh sách đã nhập (trổ xuống) ---------- */
 const LKEY='nd30-danh-sach-v1';
 const PRE={
- chucVu:['Giám đốc','Phó Giám đốc','Chủ tịch','Phó Chủ tịch','Trưởng phòng','Phó Trưởng phòng','Chánh Văn phòng','Phó Chánh Văn phòng','Hiệu trưởng','Phó Hiệu trưởng','Cục trưởng','Phó Cục trưởng','Bộ trưởng','Thứ trưởng'],
- capTren:['Giám đốc','Chủ tịch','Ủy ban nhân dân','Trưởng phòng','Chánh Văn phòng','Hiệu trưởng','Cục trưởng','Bộ trưởng'],
- noiNhan:['Như trên','Lưu: VT']};
-const SUGK=['chuQuan','coQuan','kyHieu','donVi','diaDanh','kinhGui','thamQuyen','capTren','chucVu','hoTen','noiNhan'];
-const AG=['chuQuan','coQuan','kyHieu','donVi','diaDanh'],SG=['quyenKy','capTren','chucVu','hoTen'];
+ chuQuan:['UBND thành phố Đồng Nai','Thanh tra thành phố Đồng Nai'],
+ coQuan:[{v:'Thanh tra thành phố',sub:'Chủ quản: UBND thành phố Đồng Nai · TT · NV3',prof:{chuQuan:'UBND thành phố Đồng Nai',coQuan:'Thanh tra thành phố',kyHieu:'TT',donVi:'NV3'}},
+  {v:'Phòng Nghiệp vụ 3',sub:'Chủ quản: Thanh tra thành phố Đồng Nai · TT · NV3',prof:{chuQuan:'Thanh tra thành phố Đồng Nai',coQuan:'Phòng Nghiệp vụ 3',kyHieu:'TT',donVi:'NV3'}}],
+ kyHieu:['TT'],donVi:['NV3'],
+ chucVu:['Chánh Thanh tra','Phó Chánh Thanh tra','Trưởng phòng','Phó Trưởng phòng'],
+ capTren:['Chánh Thanh tra','Trưởng phòng'],
+ hoTen:['Võ Thị Xuân Đào','Hồ Thanh Bông','Nguyễn Phan Trong'],
+ noiNhan:['Như trên','Chánh Thanh tra (để b/c)','Lưu: VT, NV3']};
+const SUGK=['chuQuan','coQuan','kyHieu','donVi','kinhGui','thamQuyen','capTren','chucVu','hoTen','noiNhan'];
+const AG=['chuQuan','coQuan','kyHieu','donVi'],SG=['quyenKy','capTren','chucVu','hoTen'];
 let LS;
 try{LS=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
-if(!LS||typeof LS!=='object')LS={H:{noiNhan:['Như trên','Giám đốc Sở (để b/c)','Lưu: VT, VP']},P:{
- agency:[{chuQuan:'UBND thành phố Đồng Nai',coQuan:'Sở Nội vụ',kyHieu:'SNV',donVi:'VP',diaDanh:'Đồng Nai'}],
- signer:[{quyenKy:'KT.',capTren:'Giám đốc',chucVu:'Phó Giám đốc',hoTen:'Nguyễn Văn An'},{quyenKy:'',capTren:'',chucVu:'Giám đốc',hoTen:'Trần Thị Bình'}]}};
+if(!LS||typeof LS!=='object')LS={H:{},P:{agency:[],signer:[]}};
+if(LS.P){LS.P.agency=(LS.P.agency||[]).filter(a=>a.coQuan!=='Sở Nội vụ');LS.P.signer=(LS.P.signer||[]).filter(a=>!['Nguyễn Văn An','Trần Thị Bình'].includes(a.hoTen))}
+if(LS.H&&LS.H.noiNhan)LS.H.noiNhan=LS.H.noiNhan.filter(x=>!['Giám đốc Sở (để b/c)','Lưu: VT, VP'].includes(x));
 LS.H=LS.H||{};(LS.P&&LS.P.agency||[]).forEach(a=>{if(a.chuQuan==='Ủy ban nhân dân tỉnh Hòa An'){a.chuQuan=DEF_CQ;if(a.diaDanh==='Hòa An')a.diaDanh='Đồng Nai'}});LS.P=LS.P||{};LS.P.agency=LS.P.agency||[];LS.P.signer=LS.P.signer||[];
 const saveLS=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LS))}catch(e){}};
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
@@ -337,10 +350,10 @@ let cbItems=[],cbKey=null,cbAct=-1,cbHold=false;
 function buildItems(k,q){
  const out=[],seen=new Set();
  const push=it=>{const n=norm(it.v);if(!n||seen.has(n))return;seen.add(n);out.push(it)};
+ (PRE[k]||[]).forEach(x=>push(typeof x==='string'?{v:x,pre:1}:{...x,pre:1}));
  if(k==='coQuan')LS.P.agency.forEach((a,i)=>push({v:a.coQuan,sub:[a.chuQuan,a.kyHieu&&'Ký hiệu '+a.kyHieu,a.diaDanh].filter(Boolean).join(' · '),prof:a,del:()=>LS.P.agency.splice(i,1)}));
  if(k==='hoTen')LS.P.signer.forEach((a,i)=>push({v:a.hoTen,sub:[a.quyenKy&&a.quyenKy+' '+a.capTren,a.chucVu].filter(Boolean).join(' · '),prof:a,del:()=>LS.P.signer.splice(i,1)}));
  (LS.H[k]||[]).forEach(v=>push({v,del:()=>{LS.H[k]=(LS.H[k]||[]).filter(x=>x!==v)}}));
- (PRE[k]||[]).forEach(v=>push({v,pre:1}));
  const nq=norm(q);
  if(!nq||k==='noiNhan')return out.slice(0,12);
  const f=out.filter(it=>{const n=norm(it.v);return n!==nq&&(' '+n).includes(' '+nq)});
@@ -354,8 +367,8 @@ function openList(k,q){
 }
 function rList(){
  const l=$('#l_'+cbKey);if(!l)return;
- const head=cbKey==='noiNhan'?'Chọn để thêm vào nơi nhận':cbKey==='coQuan'?'Chọn để điền cả cơ quan chủ quản, ký hiệu, địa danh':cbKey==='hoTen'?'Chọn để điền cả quyền hạn ký và chức vụ':'Đã nhập trước và gợi ý';
- l.innerHTML=cbItems.length?`<div class="cbh">${head}</div>`+cbItems.map((it,i)=>`<div class="op${i===cbAct?' on':''}" role="option" aria-selected="${i===cbAct}"><button type="button" class="pk" data-pick="${i}" tabindex="-1">${esc(it.v).replace(/\n/g,' / ')}${it.pre?'<i>Gợi ý</i>':''}${it.sub?`<small>${esc(it.sub).replace(/\n/g,' / ')}</small>`:''}</button>${it.del?`<button type="button" class="dl" data-del="${i}" tabindex="-1" aria-label="Xóa khỏi danh sách">×</button>`:''}</div>`).join(''):`<div class="cbe">Chưa có mục nào. Giá trị bạn nhập sẽ được lưu lại cho lần sau.</div>`;
+ const head=cbKey==='noiNhan'?'Chọn để thêm vào nơi nhận':cbKey==='coQuan'?'Chọn để điền cả cơ quan chủ quản, chữ viết tắt, đơn vị soạn thảo':cbKey==='hoTen'?'Chọn người ký (người đã ký trước đây sẽ tự điền kèm chức vụ)':'Đã nhập trước và gợi ý';
+ l.innerHTML=cbItems.length?`<div class="cbh">${head}</div>`+cbItems.map((it,i)=>`<div class="op${i===cbAct?' on':''}" role="option" aria-selected="${i===cbAct}"><button type="button" class="pk" data-pick="${i}" tabindex="-1">${esc(it.v).replace(/\n/g,' / ')}${it.pre?'<i>Mặc định</i>':''}${it.sub?`<small>${esc(it.sub).replace(/\n/g,' / ')}</small>`:''}</button>${it.del?`<button type="button" class="dl" data-del="${i}" tabindex="-1" aria-label="Xóa khỏi danh sách">×</button>`:''}</div>`).join(''):`<div class="cbe">Chưa có mục nào. Giá trị bạn nhập sẽ được lưu lại cho lần sau.</div>`;
 }
 function closeList(){if(!cbKey)return;const l=$('#l_'+cbKey);if(l)l.hidden=true;const f=$('#f_'+cbKey);if(f)f.setAttribute('aria-expanded','false');cbKey=null;cbAct=-1}
 function pick(i){
@@ -404,7 +417,7 @@ const RULES=[['top',20,25,'Lề trên','mm'],['bottom',20,25,'Lề dưới','mm'
 function check(){
  const I=[],T=TY();
  const add=(lv,g,m,k,fx,fl,s,e)=>I.push({lv,g,m,k,fx,fl,s,e});
- const req=[['coQuan','Cơ quan ban hành'],['diaDanh','Địa danh'],['ngay','Ngày ban hành'],['trichYeu','Trích yếu nội dung'],['noiDung','Nội dung'],['chucVu','Chức vụ người ký'],['hoTen','Họ tên người ký'],['noiNhan','Nơi nhận']];
+ const req=[['coQuan','Cơ quan ban hành'],['nY','Năm ban hành'],['trichYeu','Trích yếu nội dung'],['noiDung','Nội dung'],['chucVu','Chức vụ người ký'],['hoTen','Họ tên người ký'],['noiNhan','Nơi nhận']];
  if(T.kg)req.push(['kinhGui','Kính gửi']);
  if(T.tq)req.push(['thamQuyen','Thẩm quyền ban hành']);
  if(S.quyenKy)req.push(['capTren','Chức vụ người đứng đầu']);
@@ -416,7 +429,14 @@ function check(){
  if(!String(S.so||'').trim())add('tip','Thể thức','Chưa có số văn bản: để trống cho văn thư cấp số khi đăng ký','so');
  if(String(S.so).trim()&&!/^\d+$/.test(String(S.so).trim()))add('err','Thể thức','Số văn bản chỉ gồm chữ số Ả Rập','so');
  for(const k of ['kyHieu','donVi']){const v=String(S[k]||'');if(v&&!/^[A-ZĐ0-9]+$/u.test(v))add('err','Thể thức',`Chữ viết tắt “${v}” phải in hoa, viết liền`,k,()=>{S[k]=up(v).replace(/[^A-ZĐ0-9]/gu,'')},'In hoa')}
- if(S.ngay&&S.ngay>today())add('err','Thể thức','Ngày ban hành ở tương lai','ngay',()=>{S.ngay=today()},'Hôm nay');
+ {const y=String(S.nY||'').trim(),m=String(S.nM||'').trim(),d=String(S.nD||'').trim(),cy=new Date().getFullYear();
+  if(y&&!/^\d{4}$/.test(y))add('err','Thể thức','Năm ban hành phải gồm 4 chữ số','nY',()=>{S.nY=String(cy)},'Năm nay');
+  else if(y&&+y>cy)add('err','Thể thức','Năm ban hành ở tương lai','nY',()=>{S.nY=String(cy)},'Năm nay');
+  if(m&&!(/^\d+$/.test(m)&&+m>=1&&+m<=12))add('err','Thể thức','Tháng phải từ 1 đến 12','nM',()=>{S.nM=''},'Để trống');
+  if(d&&!(/^\d+$/.test(d)&&+d>=1&&+d<=31))add('err','Thể thức','Ngày phải từ 1 đến 31','nD',()=>{S.nD=''},'Để trống');
+  else if(d&&m&&y&&+d>new Date(+y,+m,0).getDate())add('err','Thể thức',`Tháng ${m}/${y} không có ngày ${d}`,'nD',()=>{S.nD=''},'Để trống');
+  else if(d&&m&&y&&`${y}-${pad(+m)}-${pad(+d)}`>today())add('err','Thể thức','Ngày ban hành ở tương lai','nD');
+  if(d&&!m)add('warn','Thể thức','Đã có ngày nhưng chưa có tháng','nM');}
  if(ddOver){const m=String(S.diaDanh||'').match(/^\s*(tỉnh|huyện|quận|xã|phường|thị xã|thị trấn)\s+(?!\d)/iu);
   add('err','Thể thức','Dòng địa danh, ngày tháng không vừa 1 dòng dù đã co về 13 pt. Rút gọn địa danh: chỉ ghi tên đơn vị hành chính, không ghi cấp (trừ tên theo tên người, chữ số, sự kiện lịch sử)','diaDanh',m?()=>{S.diaDanh=S.diaDanh.trim().slice(m[0].trim().length).trim()}:null,m?`Bỏ “${m[1]}”`:null)}
  else if(ddSize<14)add('tip','Thể thức',`Dòng địa danh, ngày tháng đã tự co về cỡ ${fmtN(ddSize)} pt${ddLs?` và thu hẹp khoảng cách chữ ${fmtN(-ddLs)} pt`:''} để nằm trên 1 dòng (cho phép 13–14 pt)`,'diaDanh');
@@ -448,15 +468,16 @@ function hl(text,k){
  ms.forEach(m=>{if(m.s<p)return;o+=esc(text.slice(p,m.s))+`<mark class="${m.lv}" data-i="${issues.indexOf(m)}">${esc(text.slice(m.s,m.e))}</mark>`;p=m.e});
  return o+esc(text.slice(p));
 }
-function dateStr(){
- const [y,mo,d]=String(S.ngay||'').split('-').map(Number);
- const dd=d?(d<10?'0'+d:''+d):'…',mm=mo?(mo<3?'0'+mo:''+mo):'…';
- return `${ph(S.diaDanh,'Địa danh')}, ngày ${dd} tháng ${mm} năm ${y||'…'}`;
+const BL=w=>`<span class="bl" style="width:${w}mm"></span>`;
+function dateStr(txt){
+ const d=parseInt(S.nD,10),mo=parseInt(S.nM,10),y=String(S.nY||'').trim();
+ const dd=d?(d<10?'0'+d:''+d):(txt?'     ':BL(9)),mm=mo?(mo<3?'0'+mo:''+mo):(txt?'     ':BL(9));
+ return `${txt?DIA:esc(DIA)}, ngày ${dd} tháng ${mm} năm ${y?(txt?y:esc(y)):(txt?'….':'<span class="ph">….</span>')}`;
 }
-function soKH(){
- const T=TY(),so=String(S.so||'').trim()||'\u00a0'.repeat(8),kh=String(S.kyHieu||'').trim(),dv=String(S.donVi||'').trim();
- const tail=T.id==='CV'?[kh,dv].filter(Boolean).join('-'):[T.a,kh].filter(Boolean).join('-');
- return tail?`${so}/${tail}`:so;
+function soKH(txt){
+ const T=TY(),n=String(S.so||'').trim(),kh=String(S.kyHieu||'').trim(),dv=String(S.donVi||'').trim();
+ const so=n?(txt?n:esc(n)):(txt?'          ':BL(21)),tail=T.id==='CV'?[kh,dv].filter(Boolean).join('-'):[T.a,kh].filter(Boolean).join('-');
+ return tail?`${so}/${txt?tail:esc(tail)}`:so;
 }
 function sign(){
  const l1=S.quyenKy?`${S.quyenKy} ${up(S.capTren)||'…'}`:'';
@@ -479,7 +500,7 @@ function rPreview(){
  const fs=num(S.size)||14,lhF=(num(S.line)||1)*1.15,ind=num(S.indent)||0;
  const headHTML=`<div class="hd">
   <div class="hl">${S.chuQuan.trim()?`<div class="cq">${hdLines(S.chuQuan,'chuQuan')}</div>`:''}<div class="bh">${S.coQuan.trim()?hdLines(S.coQuan,'coQuan'):'<span class="ph">TÊN CƠ QUAN</span>'}</div>
-   <div class="so">Số: ${esc(soKH())}</div>${T.id==='CV'?`<div class="vv">${vv}</div>`:''}</div>
+   <div class="so">Số: ${soKH()}</div>${T.id==='CV'?`<div class="vv">${vv}</div>`:''}</div>
   <div><div class="qh">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="tn"><span>Độc lập - Tự do - Hạnh phúc</span></div><div class="dd">${dateStr()}</div></div>
  </div>
  ${T.id!=='CV'?`<div class="tl">${up(T.n)}</div><div class="ty">${tyH||'<span class="ph">Trích yếu nội dung</span>'}</div><div class="ln"></div>`:''}
@@ -587,8 +608,8 @@ function fieldHTML(k){
  if(f.t==='ta')inp=`<textarea id="${id}" data-k="${k}" rows="${f.r||3}">${v}</textarea>`;
  else if(f.t==='sel')inp=`<select id="${id}" data-k="${k}">${f.o.map(([a,b])=>`<option value="${esc(a)}"${String(S[k])===a?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
  else if(f.t==='date')inp=`<input type="date" id="${id}" data-k="${k}" value="${v}">`;
- else if(f.t==='num')inp=`<input type="number" inputmode="decimal" step="${f.st}" id="${id}" data-k="${k}" value="${v}">`;
- else inp=`<input type="text" id="${id}" data-k="${k}" value="${v}" autocomplete="off">`;
+ else if(f.t==='num')inp=`<input type="number" inputmode="decimal" step="${f.st}" id="${id}" data-k="${k}" value="${v}"${f.ph?` placeholder="${f.ph}"`:''}>`;
+ else inp=`<input type="text" id="${id}" data-k="${k}" value="${v}" autocomplete="off"${f.ro?' readonly aria-readonly="true"':''}>`;
  if(SUGK.includes(k)&&f.t!=='sel')inp=`<div class="cb">${inp.replace(/^<(input|textarea) /,'<$1 aria-autocomplete="list" aria-expanded="false" aria-controls="l_'+k+'" ')}<button type="button" class="cbb" data-cb="${k}" tabindex="-1" aria-label="Mở danh sách đã nhập"><svg class="i" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button><div class="cbl" id="l_${k}" role="listbox" hidden></div></div>`;
  return `<label class="fd" id="w_${k}" for="${id}"><span>${f.l}</span>${inp}${f.h?`<small>${f.h}</small>`:''}<em id="e_${k}"></em></label>`;
 }
@@ -600,6 +621,7 @@ function rForm(){
  const st=STEPS[step];let h;
  if(step===0)h=`<div class="types">${TYPES.map(t=>`<button type="button" data-ty="${t.id}" aria-pressed="${S.loai===t.id}"><b>${t.n}</b><small>${t.a?'Viết tắt: '+t.a:'Không có tên loại, dùng “V/v”'}</small></button>`).join('')}</div><p class="note" style="margin-top:14px">Loại văn bản quyết định bố cục: công văn có “V/v” dưới số, ký hiệu và dòng “Kính gửi”; các loại khác có tên loại in hoa và trích yếu ở giữa trang.</p>`;
  else if(step===5)h=`<p class="note">Quy định: khổ A4; lề trên, dưới 20–25 mm; lề trái 30–35 mm; lề phải 15–20 mm; phông Times New Roman (Unicode); nội dung cỡ 13–14; giãn dòng từ 1 đến 1,5 lần; thụt đầu dòng 1–1,27 cm.</p><div class="row2">${st.f.slice(0,4).map(fieldHTML).join('')}</div>${st.f.slice(4).map(fieldHTML).join('')}<button class="btn" id="std" type="button">Đưa về thông số chuẩn</button>`;
+ else if(step===2)h=fieldHTML('so')+fieldHTML('diaDanh')+`<div class="row3">${fieldHTML('nD')}${fieldHTML('nM')}${fieldHTML('nY')}</div><p class="note">Chỉ bắt buộc năm. Ngày, tháng để trống thì văn bản chừa khoảng trống vừa đủ để điền tay; nếu nhập, ngày dưới 10 và tháng 1, 2 tự thêm số 0.</p>`;
  else if(step===1)h=fieldHTML('chuQuan')+fieldHTML('coQuan')+`<div class="row2">${fieldHTML('kyHieu')}${fieldHTML('donVi')}</div>`;
  else h=st.f.map(fieldHTML).join('');
  $('#stepbody').innerHTML=`<h2>${step+1}. ${st.t}</h2>${h}`;
@@ -661,8 +683,8 @@ function fixAll(){
  refresh();toast(`Đã sửa ${n} mục`,true);
 }
 function plain(){
- const T=TY(),sg=sign(),nn=lines(S.noiNhan),d=dateStr().replace(/<[^>]+>/g,'');
- const out=[S.chuQuan.trim()?up(S.chuQuan.trim()):'',up(S.coQuan.trim()),`Số: ${soKH()}`];
+ const T=TY(),sg=sign(),nn=lines(S.noiNhan),d=dateStr(1);
+ const out=[S.chuQuan.trim()?up(S.chuQuan.trim()):'',up(S.coQuan.trim()),`Số: ${soKH(1)}`];
  if(T.id==='CV')out.push(/^v\/v/i.test(S.trichYeu.trim())?S.trichYeu.trim():'V/v '+S.trichYeu.trim());
  out.push('','CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM','Độc lập - Tự do - Hạnh phúc',d,'');
  if(T.id!=='CV')out.push(up(T.n),S.trichYeu.trim(),'');
@@ -717,8 +739,8 @@ $('#pg').addEventListener('click',e=>{const m=e.target.closest('mark');if(!m)ret
 $('#optMark').addEventListener('change',e=>{showMarks=e.target.checked;rPreview()});
 $('#optGuide').addEventListener('change',e=>{$('#pg').classList.toggle('g',e.target.checked)});
 $('#btnCheck').addEventListener('click',()=>{update();setTab('ck')});
-$('#btnSample').addEventListener('click',()=>{pushHist();S={...SAMPLE,ngay:today()};step=0;refresh();toast('Đã nạp dữ liệu mẫu (có cài sẵn lỗi để thử)',true)});
-$('#btnNew').addEventListener('click',()=>{pushHist();S={...BLANK,ngay:today()};step=0;refresh();setTab('form');toast('Đã tạo văn bản trống',true)});
+$('#btnSample').addEventListener('click',()=>{pushHist();S={...SAMPLE};step=0;refresh();toast('Đã nạp dữ liệu mẫu (có cài sẵn lỗi để thử)',true)});
+$('#btnNew').addEventListener('click',()=>{pushHist();S={...BLANK};step=0;refresh();setTab('form');toast('Đã tạo văn bản trống',true)});
 $('#tu').addEventListener('click',()=>{$('#toast').hidden=true;undo()});
 $('#btnCopy').addEventListener('click',async()=>{
  const txt=plain();
