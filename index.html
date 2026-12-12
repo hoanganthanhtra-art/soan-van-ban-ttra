@@ -45,6 +45,7 @@ header p{margin:6px 0 0;font-size:14px;color:var(--mut);max-width:62ch}
   </div>
   <div class="acts" role="toolbar" aria-label="Lệnh">
     <button class="hb pri" id="btnCheck" type="button"><svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Kiểm tra</button>
+    <button class="hb" id="btnDocx" type="button"><svg class="i" viewBox="0 0 16 16"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7l1 4 1-3 1 3 1-4"/></svg>Xuất Word</button>
     <button class="hb" id="btnCopy" type="button"><svg class="i" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>Sao chép</button>
     <button class="hb" id="btnSample" type="button"><svg class="i" viewBox="0 0 16 16"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M9 2v3h3M6 8h4M6 10.5h4"/></svg>Dữ liệu mẫu</button>
     <button class="hb" id="btnNew" type="button"><svg class="i" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Văn bản mới</button>
@@ -166,6 +167,19 @@ body[data-t=form] #pf,body[data-t=pv] #pvp,body[data-t=ck] #pc{display:block}
 .it.err::before{content:"✕";background:var(--err)}.it.warn::before{content:"!";background:var(--warn)}.it.tip::before{content:"i";background:var(--ac);font-style:italic;font-family:Georgia,serif}
 .it .go{flex:1;text-align:left;border:0;background:none;padding:10px 4px 10px 38px;font-size:14px;line-height:1.4}
 .it .go b{display:none}
+.it{flex-wrap:wrap}
+.sgs{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 10px 38px;font-size:13px;color:var(--mut)}
+.sg1,.ign,.pop button{min-height:32px;padding:0 12px;border-radius:4px;font-size:14px;border:1px solid var(--line)}
+.sg1{background:var(--acs);color:var(--ac);font-weight:600;border-color:transparent}
+.sg1:hover{filter:brightness(.96)}
+.ign{background:var(--card);color:var(--mut)}
+.ign:hover{color:var(--ink)}
+#pop{position:fixed;z-index:40;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 16px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12);padding:12px;font-size:14px}
+#pop[hidden]{display:none}
+#pop p{margin:0 0 10px;line-height:1.4}
+#pop .row{display:flex;flex-wrap:wrap;gap:6px}
+#pop .row+.row{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#pop .lnk{background:none;border:0;color:var(--ac);padding:0 4px}
 .it .go small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .it .fx{flex:none;min-height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--line);border-bottom-color:light-dark(rgba(0,0,0,.16),rgba(255,255,255,.05));background:var(--card);font-size:13px;color:var(--ink);white-space:nowrap}
 .it .fx:hover{border-color:var(--ac);color:var(--ac)}
@@ -237,6 +251,7 @@ body[data-t=form] #pf,body[data-t=pv] #pvp,body[data-t=ck] #pc{display:block}
 </style>
 <div id="toast" hidden role="status"><span id="tt"></span><button type="button" id="tu">Hoàn tác</button></div>
 <div id="meas" aria-hidden="true"></div>
+<div id="pop" role="dialog" aria-label="Gợi ý sửa lỗi" hidden></div>
 <textarea id="cpy" aria-hidden="true" tabindex="-1"></textarea>
 
 <script>
@@ -383,20 +398,79 @@ function pick(i){
 const pushHist=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 
 /* ---------- Chính tả ---------- */
-const MIS={'sử lý':'xử lý','xử dụng':'sử dụng','sơ xuất':'sơ suất','xuất xắc':'xuất sắc','chia sẽ':'chia sẻ','giành cho':'dành cho','chuẩn đoán':'chẩn đoán','suất xứ':'xuất xứ','dàng buộc':'ràng buộc','chau chuốt':'trau chuốt','nghành':'ngành','chuyên nghành':'chuyên ngành','ngiên cứu':'nghiên cứu','kỷ thuật':'kỹ thuật','kỹ luật':'kỷ luật','kỹ niệm':'kỷ niệm','chỉnh chu':'chỉn chu','bổ xung':'bổ sung','sát nhập':'sáp nhập','tham chí':'thậm chí','vô hình chung':'vô hình trung','cọ sát':'cọ xát','xâu sắc':'sâu sắc','sắp sếp':'sắp xếp','xắp xếp':'sắp xếp','năng xuất':'năng suất','khuyếch trương':'khuếch trương','triễn khai':'triển khai','kiễm tra':'kiểm tra','hướng dẩn':'hướng dẫn','giả quyết':'giải quyết','sáng xuất':'sản xuất','dải quyết':'giải quyết','tri thức hóa':'tri thức hóa','quyết đinh':'quyết định','thông bào':'thông báo','đề xuât':'đề xuất','báo các':'báo cáo','trách nghiệm':'trách nhiệm','nghiêm túc':'nghiêm túc','sữa đổi':'sửa đổi','bãi bõ':'bãi bỏ'};
+const MIS={'xem sét':'xem xét','sem xét':'xem xét','sác minh':'xác minh','xát minh':'xác minh','sác định':'xác định','xát định':'xác định','sử phạt':'xử phạt','khiếu lại':'khiếu nại','dải trình':'giải trình','giả trình':'giải trình','chiệu tập':'triệu tập','trấn chỉnh':'chấn chỉnh','giứt điểm':'dứt điểm','đôn đóc':'đôn đốc','tăng cuờng':'tăng cường','chung chuyển':'trung chuyển','ngoài da':['ngoài ra'],'sổ sách' :'sổ sách','tổ chứt':'tổ chức','chứt năng':'chức năng','thẫm quyền':'thẩm quyền','thẩm quyềng':'thẩm quyền','kiếng nghị':'kiến nghị','kiến nghĩ':['kiến nghị'],'kết luận thanh tra':'kết luận thanh tra','dành giật':'giành giật','dành quyền':'giành quyền','dàn trải' :'dàn trải','giàn trải':'dàn trải','chẩn chỉnh':'chấn chỉnh','sử lý':'xử lý','xử dụng':'sử dụng','sơ xuất':'sơ suất','xuất xắc':'xuất sắc','chia sẽ':'chia sẻ','giành cho':'dành cho','chuẩn đoán':'chẩn đoán','suất xứ':'xuất xứ','dàng buộc':'ràng buộc','chau chuốt':'trau chuốt','nghành':'ngành','chuyên nghành':'chuyên ngành','ngiên cứu':'nghiên cứu','kỷ thuật':'kỹ thuật','kỹ luật':'kỷ luật','kỹ niệm':'kỷ niệm','chỉnh chu':'chỉn chu','bổ xung':'bổ sung','sát nhập':'sáp nhập','tham chí':'thậm chí','vô hình chung':'vô hình trung','cọ sát':'cọ xát','xâu sắc':'sâu sắc','sắp sếp':'sắp xếp','xắp xếp':'sắp xếp','năng xuất':'năng suất','khuyếch trương':'khuếch trương','triễn khai':'triển khai','kiễm tra':'kiểm tra','hướng dẩn':'hướng dẫn','giả quyết':'giải quyết','sáng xuất':'sản xuất','dải quyết':'giải quyết','tri thức hóa':'tri thức hóa','quyết đinh':'quyết định','thông bào':'thông báo','đề xuât':'đề xuất','báo các':'báo cáo','trách nghiệm':'trách nhiệm','nghiêm túc':'nghiêm túc','sữa đổi':'sửa đổi','bãi bõ':'bãi bỏ'};
 const CAPS=[['thủ tướng chính phủ','Thủ tướng Chính phủ'],['chính phủ','Chính phủ'],['Chính Phủ','Chính phủ'],['quốc hội','Quốc hội'],['Quốc Hội','Quốc hội'],['Ủy Ban Nhân Dân','Ủy ban nhân dân'],['Hội Đồng Nhân Dân','Hội đồng nhân dân'],['Sở Nội Vụ','Sở Nội vụ'],['Bộ Nội Vụ','Bộ Nội vụ'],['việt nam','Việt Nam'],['hà nội','Hà Nội'],['tết nguyên đán','tết Nguyên đán'],['tết trung thu','tết Trung thu'],['Tết Nguyên Đán','tết Nguyên đán'],['đảng cộng sản việt nam','Đảng Cộng sản Việt Nam'],['Thứ Hai','thứ Hai'],['Thứ Ba','thứ Ba'],['Thứ Tư','thứ Tư'],['Thứ Năm','thứ Năm'],['Thứ Sáu','thứ Sáu'],['Thứ Bảy','thứ Bảy'],['thứ hai','thứ Hai'],['thứ ba','thứ Ba'],['thứ tư','thứ Tư'],['thứ sáu','thứ Sáu'],['thứ bảy','thứ Bảy'],['chủ nhật','Chủ nhật']];
 const NODAU=['khong','duoc','nguoi','viec','thuc hien','bao cao','de nghi','cong van','quyet dinh','ke hoach','theo doi','huong dan','trien khai'];
 const REDUP=new Set(['từ','dần','ngày','người','nhà','đời','năm','tháng','đâu','ai','gì','nơi','lâu','xa','mãi','khắp','ngành']);
 const B=w=>new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`,'gu');
 const BI=w=>new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`,'giu');
 const keepCase=(o,r)=>/^\p{Lu}/u.test(o)?cap1(r):r;
+/* ---------- Kiểm tra cấu tạo âm tiết tiếng Việt ---------- */
+const TONES={'̀':'huyền','́':'sắc','̃':'ngã','̉':'hỏi','̣':'nặng'};
+const NUC=new Set('a ă â e ê i o ô ơ u ư y ai ao au ay âu ây eo êu ia iê iu oa oă oe oi ôi ơi ua uâ uê ui uô uơ uy ưa ưi ưu ươ yê iêu oai oay oao oeo uây uôi uya uyê uyu ươi ươu yêu oo'.split(' '));
+const isIgn=w=>(LS.ign||[]).includes(String(w).toLocaleLowerCase('vi'));
+function vnSyl(w0){
+ const w=w0.toLocaleLowerCase('vi');
+ if(w0.length>1&&w0===w0.toLocaleUpperCase('vi'))return null;
+ const nfd=w.normalize('NFD');
+ if(!/[̀-ͯ]/.test(nfd)&&!w.includes('đ'))return null;
+ if(isIgn(w))return null;
+ const tm=[...nfd].filter(c=>TONES[c]);
+ if(tm.length>1)return {why:'có hai dấu thanh',sug:[]};
+ const base=nfd.replace(/[̣̀́̃̉]/g,'').normalize('NFC');
+ const om=base.match(/^(ngh|nh|ng|gh|gi|kh|ph|th|tr|ch|qu|[bcdđghklmnpqrstvx])?/);let on=om[0];
+ let rest=base.slice(on.length);
+ if(on==='gi'&&!/^[aăâeêioôơuưy]/.test(rest)){on='g';rest='i'+rest}
+ const fm=rest.match(/(ch|nh|ng|[cmnpt])$/),fin=fm?fm[0]:'',nuc=rest.slice(0,rest.length-fin.length);
+ if(/[^a-zăâêôơưđ]/.test(base))return null;
+ const swap=(a,b,why)=>({why,sug:[keepCase(w0,b+w.slice(a.length))]});
+ const fv=nuc[0]||'';
+ if(on==='ngh'&&!/[ieê]/.test(fv))return swap('ngh','ng','“ngh” chỉ đứng trước i, e, ê');
+ if(on==='ng'&&/[ieê]/.test(fv))return swap('ng','ngh','trước i, e, ê phải viết “ngh”');
+ if(on==='gh'&&!/[ieê]/.test(fv))return swap('gh','g','“gh” chỉ đứng trước i, e, ê');
+ if(on==='g'&&/[eê]/.test(fv))return swap('g','gh','trước e, ê phải viết “gh”');
+ if(on==='k'&&!/[ieêy]/.test(fv))return swap('k','c','“k” chỉ đứng trước i, e, ê, y');
+ if(on==='c'&&/[ieêy]/.test(fv))return swap('c','k','trước i, e, ê, y phải viết “k”');
+ if(on==='q')return {why:'“q” phải đi với “u”',sug:[]};
+ if(!nuc)return {why:'thiếu nguyên âm',sug:[]};
+ if(!NUC.has(nuc)&&!(on==='qu'&&NUC.has('u'+nuc)))return {why:`vần “${nuc+fin}” không có trong tiếng Việt`,sug:[]};
+ if(/^(p|t|c|ch)$/.test(fin)&&tm.length&&!/[̣́]/.test(tm[0])){
+  const ch=t2=>keepCase(w0,nfd.replace(tm[0],t2).normalize('NFC'));
+  return {why:`vần tắc “-${fin}” chỉ mang dấu sắc hoặc nặng`,sug:[ch('́'),ch('̣')]};
+ }
+ if(fin==='ch'&&!/(a|ê|i|oa|uê|uy)$/.test(nuc))return {why:'“-ch” chỉ đứng sau a, ê, i',sug:[keepCase(w0,w.slice(0,-2)+'c')]};
+ if(fin==='nh'&&!/(a|ê|i|y|oa|uê|uy)$/.test(nuc))return {why:'“-nh” chỉ đứng sau a, ê, i, y',sug:[keepCase(w0,w.slice(0,-2)+'ng')]};
+ return null;
+}
+/* Kiểu đặt dấu: hòa/hoà, thủy/thuỷ… — gợi ý thống nhất theo kiểu dùng nhiều hơn */
+function toneStyle(t){
+ const items=[];let m;
+ const re=/(?<!\p{L})(\p{L}+)(?!\p{L})/gu;
+ while((m=re.exec(t))){
+  const w=m[0],lw=w.toLocaleLowerCase('vi'),d=lw.normalize('NFD');
+  const x=d.match(/^(.*?)(o|u)([̣̀́̃̉]?)(a|e|y)([̣̀́̃̉]?)$/);
+  if(!x||!(x[3]||x[5]))continue;
+  if(x[2]==='u'&&x[4]!=='y')continue;
+  if(x[2]==='o'&&x[4]==='y')continue;
+  if(/q$/.test(x[1])||(x[2]==='u'&&/g$/.test(x[1])))continue;
+  if(/[aăâeêioôơuưy]$/.test(x[1].normalize('NFC').replace(/[̀-ͯ]/g,'')))continue;
+  const tone=x[3]||x[5],newSt=!!x[3];
+  const alt=(x[1]+x[2]+(newSt?'':tone)+x[4]+(newSt?tone:'')).normalize('NFC');
+  items.push({s:m.index,e:m.index+w.length,w,r:keepCase(w,alt),newSt});
+ }
+ const nNew=items.filter(i=>i.newSt).length,nOld=items.length-nNew;
+ if(!nNew||!nOld)return [];
+ const keepNew=nNew>=nOld;
+ return items.filter(i=>i.newSt!==keepNew).map(i=>({...i,why:keepNew?'văn bản chủ yếu dùng kiểu “hòa, thủy”':'văn bản chủ yếu dùng kiểu “hoà, thuỷ”'}));
+}
 function spell(k,t){
  const o=[];
- const add=(s,e,lv,g,m,r,fl)=>o.push({lv,g,m,k,s,e,fl:fl||'Sửa',fx:r==null?null:()=>{S[k]=rep(S[k],s,e,r)}});
+ const add=(s,e,lv,g,m,r,fl,ig,noAuto)=>{const sug=r==null?null:[].concat(r);if(ig&&isIgn(t.slice(s,e)))return;
+  o.push({lv,g,m,k,s,e,fl:fl||'Sửa',sug:sug&&sug[0]!==' '&&sug[0]!==''&&!fl?sug:(sug&&sug.length>1?sug:null),ig:ig?t.slice(s,e):null,fx:!sug||noAuto?null:()=>{S[k]=rep(S[k],s,e,sug[0])}})};
  let m;
  for(m of t.matchAll(/ {2,}/g))add(m.index,m.index+m[0].length,'err','Chính tả','Thừa khoảng trắng',' ','Xóa');
  for(m of t.matchAll(/(?<=\S)( +)(?=[,.;:!?)])/g))add(m.index,m.index+m[0].length,'err','Chính tả',`Khoảng trắng đứng trước dấu “${t[m.index+m[0].length]}”`,'','Xóa');
- for(m of t.matchAll(/[,;:](?=\p{L})/gu))add(m.index,m.index+1,'err','Chính tả',`Thiếu khoảng trắng sau dấu “${m[0]}”`,m[0]+' ');
+ for(m of t.matchAll(/[,;:](?=\p{L})/gu))add(m.index,m.index+1,'err','Chính tả',`Thiếu khoảng trắng sau dấu “${m[0]}”`,m[0]+' ','Thêm khoảng trắng');
  for(m of t.matchAll(/\.(\p{Ll})/gu)){
   const L=t.slice(0,m.index).split(/\s/).pop()+t.slice(m.index).split(/\s/)[0];
   if(/[@/]|www|\.(vn|com|net|org)\b/i.test(L))continue;
@@ -404,9 +478,11 @@ function spell(k,t){
  }
  for(m of t.matchAll(/(?<!v\.v)([.!?]) +(\p{Ll})/gu)){const s=m.index+m[0].length-1;add(s,s+1,'err','Chính tả','Đầu câu phải viết hoa',m[2].toLocaleUpperCase('vi'),'Viết hoa')}
  for(m of t.matchAll(/(?<!\p{L})(\p{L}+)( +)\1(?!\p{L})/giu)){if(REDUP.has(m[1].toLocaleLowerCase('vi')))continue;add(m.index,m.index+m[0].length,'warn','Chính tả',`Có thể lặp từ “${m[1]} ${m[1]}”`,m[1],'Bỏ lặp')}
- for(const [w,r] of Object.entries(MIS)){if(w===r)continue;for(m of t.matchAll(BI(w)))add(m.index,m.index+w.length,'err','Chính tả',`Sai chính tả: “${m[0]}” → “${keepCase(m[0],r)}”`,keepCase(m[0],r))}
+ for(const [w,r0] of Object.entries(MIS)){const r=[].concat(r0);if(r.length===1&&w===r[0])continue;for(m of t.matchAll(BI(w))){const rs=r.map(x=>keepCase(m[0],x));add(m.index,m.index+w.length,'err','Chính tả',`Sai chính tả: “${m[0]}”`+(rs.length===1?` → “${rs[0]}”`:''),rs,null,1,rs.length>1)}}
+ for(m of t.matchAll(/(?<![\p{L}\p{N}])\p{L}+(?![\p{L}\p{N}])/gu)){const v=vnSyl(m[0]);if(!v)continue;add(m.index,m.index+m[0].length,'err','Chính tả',`Sai cấu tạo tiếng Việt: “${m[0]}” (${v.why})`,v.sug.length?v.sug:null,null,1,v.sug.length!==1)}
+ toneStyle(t).forEach(x=>add(x.s,x.e,'tip','Chính tả',`Vị trí dấu thanh không thống nhất: “${x.w}” → “${x.r}” (${x.why})`,x.r,null,1));
  for(const [w,r] of CAPS)for(m of t.matchAll(B(w)))add(m.index,m.index+w.length,'err','Viết hoa',`Viết hoa theo Phụ lục II: “${m[0]}” → “${r}”`,r);
- for(const w of NODAU)for(m of t.matchAll(BI(w)))add(m.index,m.index+w.length,'tip','Chính tả',`Có thể thiếu dấu tiếng Việt: “${m[0]}”`,null);
+ for(const w of NODAU)for(m of t.matchAll(BI(w)))add(m.index,m.index+w.length,'tip','Chính tả',`Có thể thiếu dấu tiếng Việt: “${m[0]}”`,null,null,1);
  o.sort((a,b)=>a.s-b.s||(b.e-b.s)-(a.e-a.s));
  let last=-1;return o.filter(x=>{if(x.s<last)return false;last=x.e;return true});
 }
@@ -643,20 +719,137 @@ function rCheck(){
  const st=n.err?`<div class="stt bad">Chưa đạt thể thức<span>${n.err} lỗi cần sửa trước khi trình ký</span></div>`:`<div class="stt ok">Đạt thể thức<span>${n.warn+n.tip?`Còn ${n.warn} cảnh báo, ${n.tip} gợi ý nên xem lại`:'Không phát hiện vấn đề nào'}</span></div>`;
  let body='';
  GROUPS.forEach(g=>{const a=issues.filter(x=>x.g===g);if(!a.length)return;
-  body+=`<h3>${g} (${a.length})</h3><ul>${a.map(x=>{const i=issues.indexOf(x);return `<li class="it ${x.lv}"><button type="button" class="go" data-i="${i}"><b>${LV[x.lv]}</b>${esc(x.m)}<small>${esc(F[x.k]?F[x.k].l:'')}</small></button>${x.fx?`<button type="button" class="fx" data-fx="${i}">${esc(x.fl||'Sửa')}</button>`:''}</li>`}).join('')}</ul>`});
+  body+=`<h3>${g} (${a.length})</h3><ul>${a.map(x=>{const i=issues.indexOf(x);return `<li class="it ${x.lv}"><button type="button" class="go" data-i="${i}"><b>${LV[x.lv]}</b>${esc(x.m)}<small>${esc(F[x.k]?F[x.k].l:'')}</small></button>${x.sug?'':x.fx?`<button type="button" class="fx" data-fx="${i}">${esc(x.fl||'Sửa')}</button>`:''}${x.sug||x.ig?`<div class="sgs">${x.sug?`<span>Gợi ý sửa:</span>${x.sug.map((v,j)=>`<button type="button" class="sg1" data-sg="${i}:${j}">${esc(v)}</button>`).join('')}`:''}${x.ig?`<button type="button" class="ign" data-ign="${i}">Bỏ qua từ này</button>`:''}</div>`:''}</li>`}).join('')}</ul>`});
  $('#pc').innerHTML=`${st}<div class="chips"><span class="chip err">${n.err} lỗi</span><span class="chip warn">${n.warn} cảnh báo</span><span class="chip">${n.tip} gợi ý</span></div>
- <div class="cka"><button class="btn pri" type="button" id="fixAll"${fixable?'':' disabled'}>Sửa tự động ${fixable} mục</button><button class="btn" type="button" id="undo"${hist.length?'':' disabled'}>Hoàn tác</button></div>
+ <div class="cka">${n.err?`<button class="btn" type="button" disabled>Xuất Word (còn ${n.err} lỗi)</button>`:`<button class="btn pri" type="button" id="docx2">Xuất file Word (.docx)</button>`}<button class="btn${n.err?' pri':''}" type="button" id="fixAll"${fixable?'':' disabled'}>Sửa tự động ${fixable} mục</button><button class="btn" type="button" id="undo"${hist.length?'':' disabled'}>Hoàn tác</button></div>
  ${body}
  <details class="rules"><summary>Các quy tắc đang được kiểm tra</summary><ul>
  <li>Đủ thành phần: cơ quan ban hành, số và ký hiệu, địa danh và ngày, trích yếu, nội dung, người ký, nơi nhận; kính gửi (công văn, tờ trình); thẩm quyền (quyết định).</li>
  <li>Lề trang, phông chữ, cỡ chữ, giãn dòng, thụt đầu dòng theo Phụ lục I.</li>
+ <li>Chỉ xuất file Word khi không còn lỗi; file giữ đúng lề, phông, cỡ chữ, số trang từ trang 2 và khối chữ ký không tách trang.</li>
  <li>Dàn trang tự động: khối nơi nhận, chữ ký không bị tách trang và luôn có ít nhất 1 dòng nội dung đi cùng; số trang ở giữa lề trên, không đánh ở trang 1.</li>
  <li>Số chỉ gồm chữ số; chữ viết tắt in hoa; ngày dưới 10 và tháng 1, 2 có số 0; ngày không ở tương lai.</li>
  <li>Trích yếu không kết thúc bằng dấu câu; nơi nhận có dòng “Lưu” ở cuối; KT. do cấp phó ký.</li>
  <li>Viết hoa theo Phụ lục II: tên cơ quan, Chính phủ, Quốc hội, ngày lễ tết, thứ trong tuần, địa danh, họ tên.</li>
+ <li>Cấu tạo tiếng Việt: ng/ngh, g/gh, c/k, vần tắc (-p, -t, -c, -ch) chỉ mang dấu sắc hoặc nặng, -ch/-nh, hai dấu thanh, vần không có thật; thống nhất kiểu đặt dấu “hòa/hoà”.</li>
+ ${(LS.ign||[]).length?`<li>Từ đã bỏ qua: ${(LS.ign||[]).map(w=>`<button type="button" class="ign" data-unign="${esc(w)}">${esc(w)} ×</button>`).join(' ')}</li>`:''}
  <li>Chính tả: khoảng trắng thừa, dấu câu, đầu câu viết hoa, lặp từ, từ hay viết sai (sử lý, sơ xuất, bổ xung…), từ thiếu dấu.</li>
  </ul></details>`;
  const b=$('#badge'),c=n.err+n.warn;b.hidden=!c;b.textContent=c;
+}
+
+/* ---------- Xuất file Word (.docx) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const [name,str] of files){
+  const nb=enc.encode(name),data=enc.encode(str),c=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+  h.setUint32(14,c,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nb,data);
+  const d=new DataView(new ArrayBuffer(46));
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(10,0,true);d.setUint16(12,0,true);d.setUint16(14,0x21,true);
+  d.setUint32(16,c,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,nb.length,true);d.setUint32(42,off,true);
+  cd.push(new Uint8Array(d.buffer),nb);off+=30+nb.length+data.length;
+ }
+ const cdLen=cd.reduce((n,x)=>n+x.length,0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+const X=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function R(t,o={}){const z=Math.round((o.sz||14)*2);return `<w:r><w:rPr>${o.b?'<w:b/><w:bCs/>':''}${o.i?'<w:i/><w:iCs/>':''}${o.sp?`<w:spacing w:val="${Math.round(o.sp*20)}"/>`:''}<w:sz w:val="${z}"/><w:szCs w:val="${z}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`}
+function P(runs,o={}){
+ const ind=o.ind?`<w:ind w:left="${Math.round(o.ind.l||0)}" w:right="${Math.round(o.ind.r||0)}"${o.ind.fl?` w:firstLine="${Math.round(o.ind.fl)}"`:''}/>`:'';
+ const bd=o.line?`<w:pBdr><w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:pBdr>`:'';
+ return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${bd}<w:spacing w:before="${Math.round(o.before||0)}" w:after="${Math.round(o.after||0)}" w:line="${o.ln||240}" w:lineRule="auto"/>${ind}<w:jc w:val="${o.jc||'center'}"/>${o.sz?`<w:rPr><w:sz w:val="${o.sz*2}"/></w:rPr>`:''}</w:pPr>${runs||''}</w:p>`;
+}
+const TBL=(widths,cells,o={})=>`<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.map((c,i)=>`<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/></w:tcPr>${c||'<w:p/>'}</w:tc>`).join('')}</w:tr></w:tbl>`;
+function buildDocx(){
+ const T=TY(),MM=56.7,PX=15,top=num(S.top)||0,bot=num(S.bottom)||0,lf=num(S.left)||0,rt=num(S.right)||0;
+ const W=Math.round((210-lf-rt)*MM),font=S.font||'Times New Roman';
+ const hd=$('#meas .hd'),cols=hd?hd.children:[];
+ const leftW=cols[0]?Math.min(W-3000,Math.round((cols[0].getBoundingClientRect().width)*PX+parseFloat(getComputedStyle(hd).columnGap||0)*PX/2)):Math.round(W*.42);
+ const rightW=W-leftW;
+ const tnW=(()=>{const e=$('#meas .tn span');return e?Math.round(e.getBoundingClientRect().width*PX):Math.round(rightW*.6)})();
+ const hs={sz:hdSize,sp:hdLs};
+ const cl=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ /* Cột trái */
+ let L='';
+ cl(S.chuQuan).forEach(x=>L+=P(R(up(x),hs)));
+ cl(S.coQuan).forEach(x=>L+=P(R(up(x),{...hs,b:1})));
+ L+=P('',{line:1,ind:{l:leftW*.3,r:leftW*.3},sz:4,before:40});
+ const n=String(S.so||'').trim(),kh=String(S.kyHieu||'').trim(),dv=String(S.donVi||'').trim();
+ const tail=T.id==='CV'?[kh,dv].filter(Boolean).join('-'):[T.a,kh].filter(Boolean).join('-');
+ L+=P(R('Số: '+(n||' '.repeat(18))+(tail?'/'+tail:''),{sz:13}),{before:60});
+ if(T.id==='CV'){const ty=String(S.trichYeu||'').trim();L+=P(R(/^v\/v/i.test(ty)?ty:'V/v '+ty,{sz:12}),{before:60,ind:{l:120,r:120}})}
+ /* Cột phải */
+ let Rc=P(R('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',{b:1,sz:12}))+P(R('Độc lập - Tự do - Hạnh phúc',{b:1,sz:13}));
+ const gap=Math.max(0,(rightW-tnW)/2);
+ Rc+=P('',{line:1,ind:{l:gap,r:gap},sz:4});
+ const d=parseInt(S.nD,10),mo=parseInt(S.nM,10),y=String(S.nY||'').trim();
+ const dd=d?(d<10?'0'+d:''+d):' '.repeat(7),mm=mo?(mo<3?'0'+mo:''+mo):' '.repeat(7);
+ Rc+=P(R(`${DIA}, ngày ${dd} tháng ${mm} năm ${y}`,{i:1,sz:ddSize,sp:ddLs}),{before:120});
+ let body=TBL([leftW,rightW],[L,Rc]);
+ /* Tên loại, trích yếu, kính gửi */
+ if(T.id!=='CV'){
+  body+=P(R(up(T.n),{b:1,sz:14}),{before:400});
+  body+=P(R(String(S.trichYeu||'').trim(),{b:1,sz:14}));
+  body+=P('',{line:1,ind:{l:W*.36,r:W*.36},sz:4,before:40});
+ }
+ if(T.tq&&S.thamQuyen)body+=P(R(up(S.thamQuyen),{b:1,sz:14}),{before:280});
+ if(T.kg)body+=P(R(`Kính gửi: ${String(S.kinhGui||'').trim()}.`,{sz:14}),{before:320,after:120});
+ /* Nội dung */
+ const fs=num(S.size)||14,ln=Math.round(240*(num(S.line)||1)),fl=(num(S.indent)||0)*567;
+ const ps=String(S.noiDung||'').split('\n');
+ ps.forEach((t,i)=>{body+=P(R(t,{sz:fs}),{jc:'both',ind:{fl},after:120,before:i===0?240:0,ln,keep:i===ps.length-1})});
+ /* Nơi nhận, chữ ký: một hàng bảng không tách trang */
+ const nn=lines(S.noiNhan),sg=sign();
+ let NN=P(`<w:r><w:rPr><w:b/><w:i/><w:sz w:val="24"/></w:rPr><w:t>Nơi nhận:</w:t></w:r>`,{jc:'left',keep:1,before:200});
+ nn.forEach((x,i)=>NN+=P(R(`- ${x}${i===nn.length-1?'.':';'}`,{sz:11}),{jc:'left',keep:1}));
+ let KY='';
+ if(sg.l1)KY+=P(R(sg.l1,{b:1,sz:14}),{keep:1,before:200});
+ KY+=P(R(sg.l2,{b:1,sz:14}),{keep:1,before:sg.l1?0:200});
+ KY+=P(R(String(S.hoTen||'').trim(),{b:1,sz:14}),{before:1474});
+ body+=TBL([Math.round(W*.46),W-Math.round(W*.46)],[NN,KY]);
+ const hdrD=Math.round(top/2*MM);
+ const sect=`<w:sectPr><w:headerReference w:type="default" r:id="rIdH1"/><w:headerReference w:type="first" r:id="rIdH2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${Math.round(top*MM)}" w:right="${Math.round(rt*MM)}" w:bottom="${Math.round(bot*MM)}" w:left="${Math.round(lf*MM)}" w:header="${hdrD}" w:footer="0" w:gutter="0"/><w:titlePg/></w:sectPr>`;
+ const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${X(font)}" w:hAnsi="${X(font)}" w:cs="${X(font)}" w:eastAsia="${X(font)}"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+ const H1=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="26"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="26"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="26"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="26"/></w:rPr><w:t>2</w:t></w:r><w:r><w:rPr><w:sz w:val="26"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>`;
+ const H2=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p/></w:hdr>`;
+ const RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ return zip([
+  ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>`],
+  ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/officeDocument" Target="word/document.xml"/></Relationships>`],
+  ['word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${RT}/styles" Target="styles.xml"/><Relationship Id="rIdT" Type="${RT}/settings" Target="settings.xml"/><Relationship Id="rIdH1" Type="${RT}/header" Target="header1.xml"/><Relationship Id="rIdH2" Type="${RT}/header" Target="header2.xml"/></Relationships>`],
+  ['word/document.xml',doc],['word/styles.xml',styles],
+  ['word/settings.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${NS}><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`],
+  ['word/header1.xml',H1],['word/header2.xml',H2]]);
+}
+function docxName(){
+ const T=TY(),ty=String(S.trichYeu||'').trim().replace(/^v\/v\s*/i,''),n=String(S.so||'').trim();
+ let b=`${T.n}${n?' so '+n:''} - ${ty||'van ban'}`.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim();
+ if(b.length>90)b=b.slice(0,90).trim();
+ return b+'.docx';
+}
+const dlP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+let dlNS;dlP.then(x=>{dlNS=x});
+async function exportDocx(){
+ update();
+ const ne=issues.filter(x=>x.lv==='err').length;
+ if(ne){setTab('ck');toast(`Còn ${ne} lỗi. Sửa xong mới xuất được file Word.`,false);return}
+ const blob=buildDocx(),name=docxName();
+ const ns=dlNS!==undefined?dlNS:await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]);
+ if(ns){
+  try{const r=await ns.save({filename:name,data:blob});toast(r&&r.status==='delivered'?'Đã gửi file Word':'Đã xuất file Word: '+name,false)}
+  catch(e){const c=e&&e.code;toast(c==='declined'?'Đã hủy lưu file':c==='rate_limited'?'Đang có hộp thoại lưu file, thử lại sau giây lát':c==='host_unavailable'?'Ứng dụng này không lưu được file, hãy mở bằng trình duyệt trên máy tính':'Không lưu được file Word ('+(c||'lỗi')+')',false)}
+  return;
+ }
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Đã xuất file Word: '+name,false)}
+ catch(e){toast('Trình duyệt chặn tải file',false)}
 }
 
 /* ---------- Điều khiển ---------- */
@@ -728,18 +921,44 @@ $('#prev').addEventListener('click',()=>{if(step>0){step--;rForm();window.scroll
 $('#next').addEventListener('click',()=>{if(step<STEPS.length-1){step++;rForm();window.scrollTo({top:0})}else{update();setTab('ck')}});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('#pc').addEventListener('click',e=>{
+ const sg=e.target.closest('[data-sg]');if(sg){const [i,j]=sg.dataset.sg.split(':').map(Number);applySug(issues[i],j);return}
+ const ig=e.target.closest('[data-ign]');if(ig){ignoreWord(issues[+ig.dataset.ign]);return}
+ const ui=e.target.closest('[data-unign]');if(ui){LS.ign=(LS.ign||[]).filter(w=>w!==ui.dataset.unign);saveLS();update();toast('Đã kiểm tra lại từ “'+ui.dataset.unign+'”',false);return}
  const f=e.target.closest('[data-fx]');
  if(f){const x=issues[+f.dataset.fx];if(x&&x.fx){pushHist();x.fx();refresh();toast('Đã sửa: '+x.m,true)}return}
  const g=e.target.closest('.go');
  if(g){const x=issues[+g.dataset.i];if(x)goField(x.k,x.s,x.e);return}
  if(e.target.closest('#fixAll'))fixAll();
+ if(e.target.closest('#docx2'))exportDocx();
  if(e.target.closest('#undo'))undo();
 });
-$('#pg').addEventListener('click',e=>{const m=e.target.closest('mark');if(!m)return;const x=issues[+m.dataset.i];if(x)goField(x.k,x.s,x.e)});
+function applySug(x,j){if(!x||!x.sug)return;pushHist();const v=x.sug[j];S[x.k]=rep(S[x.k],x.s,x.e,v);closePop();refresh();toast(`Đã sửa thành “${v}”`,true)}
+function ignoreWord(x){if(!x||!x.ig)return;const w=x.ig.toLocaleLowerCase('vi');LS.ign=[...new Set([...(LS.ign||[]),w])];saveLS();closePop();update();toast(`Đã bỏ qua “${x.ig}” cho các lần kiểm tra sau`,false)}
+let popIssue=null;
+function closePop(){$('#pop').hidden=true;popIssue=null}
+function openPop(x,el){
+ popIssue=x;const p=$('#pop');
+ p.innerHTML=`<p>${esc(x.m)}</p>${x.sug?`<div class="row">${x.sug.map((v,j)=>`<button type="button" class="sg1" data-psg="${j}">${esc(v)}</button>`).join('')}</div>`:x.fx?`<div class="row"><button type="button" class="sg1" data-pfx="1">${esc(x.fl||'Sửa')}</button></div>`:''}<div class="row">${x.ig?'<button type="button" class="ign" data-pign="1">Bỏ qua từ này</button>':''}<button type="button" class="lnk" data-pgo="1">Sửa trong ô nhập</button></div>`;
+ p.hidden=false;
+ const r=el.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
+ let l=Math.min(Math.max(12,r.left),innerWidth-pw-12),tp=r.bottom+6;if(tp+ph>innerHeight-12)tp=Math.max(12,r.top-ph-6);
+ p.style.left=l+'px';p.style.top=tp+'px';
+ const b=p.querySelector('button');if(b)b.focus();
+}
+$('#pg').addEventListener('click',e=>{const m=e.target.closest('mark');if(!m)return;e.stopPropagation();const x=issues[+m.dataset.i];if(x)openPop(x,m)});
+$('#pop').addEventListener('click',e=>{const x=popIssue;if(!x)return;
+ const a=e.target.closest('[data-psg]');if(a){applySug(x,+a.dataset.psg);return}
+ if(e.target.closest('[data-pfx]')){pushHist();x.fx();closePop();refresh();toast('Đã sửa: '+x.m,true);return}
+ if(e.target.closest('[data-pign]')){ignoreWord(x);return}
+ if(e.target.closest('[data-pgo]')){closePop();goField(x.k,x.s,x.e)}});
+document.addEventListener('click',e=>{if(!$('#pop').hidden&&!e.target.closest('#pop,mark'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pop').hidden)closePop()});
+$('#pvp').addEventListener('scroll',closePop,{passive:true});window.addEventListener('scroll',closePop,{passive:true});
 $('#optMark').addEventListener('change',e=>{showMarks=e.target.checked;rPreview()});
 $('#optGuide').addEventListener('change',e=>{$('#pg').classList.toggle('g',e.target.checked)});
 $('#btnCheck').addEventListener('click',()=>{update();setTab('ck')});
 $('#btnSample').addEventListener('click',()=>{pushHist();S={...SAMPLE};step=0;refresh();toast('Đã nạp dữ liệu mẫu (có cài sẵn lỗi để thử)',true)});
+$('#btnDocx').addEventListener('click',()=>exportDocx());
 $('#btnNew').addEventListener('click',()=>{pushHist();S={...BLANK};step=0;refresh();setTab('form');toast('Đã tạo văn bản trống',true)});
 $('#tu').addEventListener('click',()=>{$('#toast').hidden=true;undo()});
 $('#btnCopy').addEventListener('click',async()=>{
