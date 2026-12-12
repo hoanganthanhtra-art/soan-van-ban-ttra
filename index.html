@@ -40,7 +40,8 @@ header p{margin:6px 0 0;font-size:14px;color:var(--mut);max-width:62ch}
   <div class="tbar"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="1.5" width="14" height="17" rx="2" fill="#0f6cbd"/><path d="M6 6h8M6 9h8M6 12h5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>Soạn thảo văn bản · Bản thử nghiệm</div>
   <div class="w">
   <div>
-    <h1>Soạn văn bản hành chính</h1>
+    <h1>SOẠN VĂN BẢN HÀNH CHÍNH</h1>
+    <div class="sub">(Nội bộ phòng NV3)</div>
     <p>Theo Nghị định 30/2020/NĐ-CP: điền thông tin theo từng bước, xem trước trang A4, rồi kiểm tra thể thức và chính tả.</p>
   </div>
   <div class="acts" role="toolbar" aria-label="Lệnh">
@@ -139,7 +140,7 @@ body[data-t=form] #pf,body[data-t=pv] #pvp,body[data-t=ck] #pc{display:block}
 .nav .btn{min-height:40px}.nav .btn.pri{flex:1}
 </style>
 <section class="pn" id="pf" aria-label="Nhập liệu">
-  <div id="steps" class="scroll"></div>
+  <div id="steps"></div>
   <div id="stepbody"></div>
   <div class="nav">
     <button class="btn" id="prev" type="button">Quay lại</button>
@@ -254,6 +255,60 @@ body[data-t=form] #pf,body[data-t=pv] #pvp,body[data-t=ck] #pc{display:block}
 <div id="pop" role="dialog" aria-label="Gợi ý sửa lỗi" hidden></div>
 <textarea id="cpy" aria-hidden="true" tabindex="-1"></textarea>
 
+<style>
+/* ===== Bố cục rộng: hiện đủ Nhập liệu, Xem trước, Kiểm tra; không thanh trượt ===== */
+header .w,.tbar,.tabs .w{max-width:1640px}
+main{max-width:1640px}
+#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;margin:0 0 16px;padding:0}
+#steps button{white-space:normal;text-align:left;line-height:1.25;min-height:46px;padding:6px 10px 6px 8px}
+.fd textarea{overflow:hidden;resize:none;min-height:64px}
+@media(min-width:900px){
+  .tabs{display:none}
+  main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-areas:"form pv" "ck pv";gap:22px;align-items:start;padding-top:8px}
+  #pf,#pc,#pvp{display:block!important;position:static;max-height:none;grid-column:auto;grid-row:auto}
+  #pf{grid-area:form}#pvp{grid-area:pv;overflow:hidden}#pc{grid-area:ck}
+  #pc::before{content:"Kết quả kiểm tra";display:block;font:700 18px/1.3 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:0 0 12px}
+}
+@media(min-width:1440px){
+  main{grid-template-columns:minmax(0,420px) minmax(0,1fr) minmax(0,380px);grid-template-areas:"form pv ck"}
+}
+/* ===== Khối 3D ===== */
+:root{--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07));--sd:light-dark(rgba(0,40,90,.28),rgba(0,0,0,.6))}
+body{background:radial-gradient(1200px 500px at 20% -10%,light-dark(#ffffff,#2a2a2a),transparent),var(--bg)}
+#pf,#pc,#pvp,.acts{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;
+ box-shadow:inset 0 1px 0 var(--hi),0 1px 1px rgba(0,0,0,.06),0 8px 14px -6px rgba(0,0,0,.16),0 24px 44px -22px var(--sd)}
+#pf,#pc{padding:18px}
+.pvt{background:linear-gradient(180deg,var(--card),var(--card2))}
+.cv{background:radial-gradient(ellipse at 50% 0,light-dark(#f4f4f4,#262626),var(--canvas) 70%);padding:22px 16px 28px}
+.page{box-shadow:0 1px 1px rgba(0,0,0,.12),0 10px 18px -6px rgba(0,0,0,.28),0 34px 44px -24px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.04)!important}
+.btn,.hb,#steps button,.types button,.it .fx,.sg1,.ign{transition:transform .12s,box-shadow .12s,filter .12s}
+.btn,.it .fx,.ign{background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:inset 0 1px 0 var(--hi),0 2px 0 light-dark(rgba(0,0,0,.14),rgba(0,0,0,.5)),0 4px 8px -4px rgba(0,0,0,.2)}
+.btn.pri,.hb.pri{background:linear-gradient(180deg,light-dark(#2b8be0,#8adcff),light-dark(#005fb8,#3bb5ec));color:var(--acf);border-color:transparent;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 light-dark(#00427f,#1d7fae),0 8px 14px -4px light-dark(rgba(0,95,184,.45),rgba(96,205,255,.3))}
+.btn:not(:disabled):active,.hb:active,.it .fx:active,.sg1:active,.ign:active,#steps button:active,.types button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--hi),0 1px 0 rgba(0,0,0,.2)}
+.btn:disabled{box-shadow:none;background:var(--card2)}
+.sg1{box-shadow:0 2px 0 light-dark(#b9d3ec,#13324a)}
+#steps button{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 light-dark(rgba(0,0,0,.1),rgba(0,0,0,.5))}
+#steps button:hover{transform:translateY(-1px)}
+#steps .on{background:linear-gradient(180deg,var(--acs),light-dark(#d6e8f8,#183247));color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 light-dark(#9fc3e6,#0f2638)}
+#steps .on::before{display:none}
+.types button{background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:inset 0 1px 0 var(--hi),0 3px 0 light-dark(rgba(0,0,0,.1),rgba(0,0,0,.5)),0 6px 12px -6px rgba(0,0,0,.2)}
+.types button:hover{transform:translateY(-2px)}
+.types [aria-pressed=true]{background:linear-gradient(180deg,var(--acs),light-dark(#d6e8f8,#183247));transform:translateY(2px);box-shadow:inset 0 2px 4px light-dark(rgba(0,60,120,.18),rgba(0,0,0,.5)),0 1px 0 var(--hi)}
+.fd input,.fd select,.fd textarea{box-shadow:inset 0 2px 3px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.35))}
+.stt{box-shadow:inset 0 1px 0 var(--hi),0 4px 10px -6px rgba(0,0,0,.25)}
+#pc ul{box-shadow:0 4px 10px -6px rgba(0,0,0,.2)}
+/* ===== Tiêu đề chữ nổi ===== */
+header .sub{margin:2px 0 10px;font:700 clamp(15px,1.6vw,20px)/1.3 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:.04em;color:light-dark(#0a4f99,#a8e3ff);text-shadow:0 1px 0 var(--hi),0 2px 3px rgba(0,0,0,.15)}
+header h1{margin-bottom:0;--h:light-dark(#0b63c1,#7fd6ff);font:800 clamp(26px,4.4vw,54px)/1.18 "Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.03em;color:var(--h);padding-bottom:8px;
+ text-shadow:0 1px 0 color-mix(in srgb,var(--h) 88%,#000),0 2px 0 color-mix(in srgb,var(--h) 80%,#000),0 3px 0 color-mix(in srgb,var(--h) 72%,#000),0 4px 0 color-mix(in srgb,var(--h) 64%,#000),0 5px 0 color-mix(in srgb,var(--h) 56%,#000),0 6px 1px rgba(0,0,0,.18),0 0 5px rgba(0,0,0,.08),0 8px 6px rgba(0,0,0,.22),0 16px 22px light-dark(rgba(0,50,110,.3),rgba(0,0,0,.6))}
+@supports not (color:color-mix(in srgb,red 50%,blue)){header h1{text-shadow:0 1px 0 #0958aa,0 2px 0 #08509c,0 3px 0 #07468a,0 4px 0 #063d78,0 5px 0 #053466,0 8px 6px rgba(0,0,0,.25),0 16px 22px rgba(0,40,90,.3)}}
+@media(max-width:600px){
+  #steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header h1{text-shadow:0 1px 0 color-mix(in srgb,var(--h) 80%,#000),0 2px 0 color-mix(in srgb,var(--h) 68%,#000),0 3px 0 color-mix(in srgb,var(--h) 56%,#000),0 5px 6px rgba(0,0,0,.22)}
+}
+@media (prefers-reduced-motion:reduce){#steps button:hover,.types button:hover{transform:none}}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -703,7 +758,7 @@ function rForm(){
  $('#stepbody').innerHTML=`<h2>${step+1}. ${st.t}</h2>${h}`;
  $('#prev').disabled=step===0;
  $('#next').textContent=step===STEPS.length-1?'Kiểm tra văn bản':'Tiếp theo';
- rSteps();markFields();
+ rSteps();markFields();autoAll();
 }
 function markFields(){
  document.querySelectorAll('.fd').forEach(el=>el.classList.remove('bad'));
@@ -859,7 +914,15 @@ function update(){
  rCheck();rSteps();markFields();
 }
 function refresh(){save();rForm();update()}
-function setTab(t){document.body.dataset.t=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));if(t==='pv')requestAnimationFrame(fit);window.scrollTo({top:0})}
+const WIDE=()=>matchMedia('(min-width:900px)').matches;
+const autosz=el=>{if(!el.offsetParent)return;el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+const autoAll=()=>document.querySelectorAll('#stepbody textarea').forEach(autosz);
+function setTab(t){
+ document.body.dataset.t=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ requestAnimationFrame(()=>{fit();autoAll()});
+ if(WIDE()){const el={form:'#pf',pv:'#pvp',ck:'#pc'}[t];if(t==='ck'){const r=$(el).getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)$(el).scrollIntoView({block:'start',behavior:'smooth'})}}
+ else window.scrollTo({top:0});
+}
 let tt;
 function toast(msg,undoable){$('#tt').textContent=msg;$('#tu').hidden=!undoable;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true},5000)}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());refresh();toast('Đã hoàn tác',false)}
@@ -890,7 +953,7 @@ function plain(){
 
 $('#stepbody').addEventListener('input',e=>{
  const k=e.target.dataset.k;if(!k)return;
- S[k]=e.target.value;save();
+ S[k]=e.target.value;save();if(e.target.tagName==='TEXTAREA')autosz(e.target);
  if(k==='quyenKy'){commit(k);rForm();update();$('#f_quyenKy').focus();return}
  if(SUGK.includes(k)&&k!=='noiNhan')openList(k,e.target.value);
  clearTimeout(timer);timer=setTimeout(update,150);
